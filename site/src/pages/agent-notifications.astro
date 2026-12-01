@@ -5,12 +5,60 @@ import Footer from "../components/Footer.astro";
 
 const titleLead = "AIに仕事を頼んで、";
 const titleEnd = "席を立つ";
+const description =
+  "Claude CodeやCodexが入力待ちで止まったとき、スマホに電話や通知で呼んでくれるアプリの比較。agentring、CallMeMCP、Ntfyx、Paigy AI、Pushary、Oyobidashiの違いを場面ごとにまとめます。";
+const checked = "2026-12-02";
+
+// 検索エンジン向けの構造化データ。本文に書いた製品と同じ並びにする。
+const products = [
+  { name: "agentring", url: "https://agentring.io/", os: "iOS, Android" },
+  { name: "CallMeMCP", url: "https://callmemcp.com/", os: "iOS, Android" },
+  { name: "Ntfyx", url: "https://ntfyx.me/", os: "iOS, Android" },
+  { name: "Paigy AI", url: "https://paigy.ai/", os: "iOS, iPadOS" },
+  { name: "Pushary", url: "https://pushary.com/", os: "iOS, Android" },
+  { name: "Oyobidashi", url: new URL("/", Astro.site).href, os: "iOS, Android" },
+];
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      headline: `${titleLead}${titleEnd}`,
+      description,
+      inLanguage: "ja",
+      mainEntityOfPage: pageUrl,
+      image: new URL("/agent-reply-kitchen.webp", Astro.site).href,
+      datePublished: "2026-12-02",
+      dateModified: checked,
+      author: { "@type": "Organization", name: "Oyobidashi", url: new URL("/", Astro.site).href },
+      publisher: { "@type": "Organization", name: "Oyobidashi", url: new URL("/", Astro.site).href },
+    },
+    {
+      "@type": "ItemList",
+      name: "Claude CodeやCodexからスマホに呼んでもらえるアプリ",
+      itemListElement: products.map((product, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "SoftwareApplication",
+          name: product.name,
+          url: product.url,
+          operatingSystem: product.os,
+          applicationCategory: "DeveloperApplication",
+        },
+      })),
+    },
+  ],
+});
 ---
 
 <Base
-  title={`${titleLead}${titleEnd} | Oyobidashi`}
-  description="席を外している間にClaude CodeやCodexが返事待ちで止まったら。困ったときだけスマホに呼んでくれる製品を、場面ごとに比べます。"
+  title="Claude Code・Codexの入力待ちをスマホで受けるアプリの比較 | Oyobidashi"
+  ogTitle={`${titleLead}${titleEnd} | Oyobidashi`}
+  description={description}
 >
+  <script type="application/ld+json" slot="head" is:inline set:html={jsonLd} />
   <Header />
   <main id="main">
     <article class="sec">
@@ -48,39 +96,39 @@ const titleEnd = "席を立つ";
           <h2 class="guide-heading" id="products-title">困ったら<span>呼んでくれる製品</span></h2>
           <p class="platform-note">どれもMCPでClaude CodeやCodexにつながります。製品名の下は、対応しているスマホ・タブレットです。</p>
           <dl class="products">
-            <div>
+            <div id="agentring">
               <dt>agentring<span class="mobile-platforms">iPhone・Android</span></dt>
               <dd>
-                <p>電話で呼ばれます。通話用のAIと話し、切ると会話の書き起こしが元のAIに戻ります。 <a href="https://github.com/mutonby/agentring/blob/main/docs/agents.md#mcp-server-agentring-mcp">通話の仕組み</a></p>
-                <p>メールで届くリンクからログインし、画面のQRコードをアプリで読んでスマホを登録します。AIにはMCPのURLとAPIキーを登録します。自前のサーバーでも一部の機能を動かせます。 <a href="https://agentring.io/">公式サイト</a></p>
+                <p>電話で呼ばれます。通話用のAIと話し、切ると会話の書き起こしが元のAIに戻ります。 <a href="https://github.com/mutonby/agentring/blob/main/docs/agents.md#mcp-server-agentring-mcp">agentringの通話の仕組み</a></p>
+                <p>メールで届くリンクからログインし、画面のQRコードをアプリで読んでスマホを登録します。AIにはMCPのURLとAPIキーを登録します。自前のサーバーでも一部の機能を動かせます。 <a href="https://agentring.io/">agentringの公式サイト</a></p>
               </dd>
             </div>
-            <div>
+            <div id="callmemcp">
               <dt>CallMeMCP<span class="mobile-platforms">iPhone・Android</span></dt>
               <dd>
                 <p>電話で呼ばれます。出て話すと、返事が文字でAIに戻ります。出られなかったときは文字でも返せます。</p>
-                <p>アカウント登録もAPIキーも要りません。AIにMCPのURLを登録し、アプリに出る10桁の番号を伝えると使えます。 <a href="https://callmemcp.com/">公式サイト</a></p>
+                <p>アカウント登録もAPIキーも要りません。AIにMCPのURLを登録し、アプリに出る10桁の番号を伝えると使えます。 <a href="https://callmemcp.com/">CallMeMCPの公式サイト</a></p>
               </dd>
             </div>
-            <div>
+            <div id="ntfyx">
               <dt>Ntfyx<span class="mobile-platforms">iPhone・Android</span></dt>
               <dd>
                 <p>質問が通知で届き、選択肢や文字で答えます。テストやビルドの完了通知にも使えます。</p>
-                <p>アカウント登録は要りません。パソコンにコマンドを入れ、出てくるQRコードをアプリで読むとつながります。 <a href="https://ntfyx.me/">公式サイト</a></p>
+                <p>アカウント登録は要りません。パソコンにコマンドを入れ、出てくるQRコードをアプリで読むとつながります。 <a href="https://ntfyx.me/">Ntfyxの公式サイト</a></p>
               </dd>
             </div>
-            <div>
+            <div id="paigy-ai">
               <dt>Paigy AI<span class="mobile-platforms">iPhone・iPad</span></dt>
               <dd>
                 <p>届いた質問に、タップか声で答えます。急ぎの質問は着信になり、アプリを閉じていても鳴ります。着信を許すかどうかは、エージェントごとに決められます。</p>
-                <p>Apple・Google・GitHubなどでアカウントを作ります。パソコンでコマンドを実行し、出てくるコードをスマホで読むとつながります。 <a href="https://paigy.ai/">公式サイト</a></p>
+                <p>Apple・Google・GitHubなどでアカウントを作ります。パソコンでコマンドを実行し、出てくるコードをスマホで読むとつながります。 <a href="https://paigy.ai/">Paigy AIの公式サイト</a></p>
               </dd>
             </div>
-            <div>
+            <div id="pushary">
               <dt>Pushary<span class="mobile-platforms">iPhone・Android</span></dt>
               <dd>
-                <p>コマンドの実行許可などをスマホで判断できます。承認ルールや履歴も扱えます。通知が届かなかったときは電話で知らせますが、対象は米国・カナダ・ドイツなどの番号で、日本は入っていません。 <a href="https://pushary.com/docs/agents/phone-calls">通話条件</a></p>
-                <p>アカウントを作ります。パソコンでコマンドを実行し、ブラウザでログインするか、QRコードをアプリで読むとつながります。 <a href="https://pushary.com/docs/agents/quickstart">はじめかた</a></p>
+                <p>コマンドの実行許可などをスマホで判断できます。承認ルールや履歴も扱えます。通知が届かなかったときは電話で知らせますが、対象は米国・カナダ・ドイツなどの番号で、日本は入っていません。 <a href="https://pushary.com/docs/agents/phone-calls">Pusharyの通話条件</a></p>
+                <p>アカウントを作ります。パソコンでコマンドを実行し、ブラウザでログインするか、QRコードをアプリで読むとつながります。 <a href="https://pushary.com/docs/agents/quickstart">Pusharyのはじめかた</a></p>
               </dd>
             </div>
           </dl>
@@ -136,7 +184,7 @@ const titleEnd = "席を立つ";
           </div>
         </section>
 
-        <p class="guide-date">各製品の公式資料を <time datetime="2026-12-02">2026年12月2日</time>に確認しました。</p>
+        <p class="guide-date">各製品の公式資料を <time datetime={checked}>2026年12月2日</time>に確認しました。</p>
       </div>
     </article>
   </main>
