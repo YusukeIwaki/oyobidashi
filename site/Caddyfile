@@ -13,5 +13,22 @@
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
 	header X-Content-Type-Options nosniff
 
+	# ディレクトリの index.html を正規URLに揃える。
+	@directoryIndex {
+		path_regexp directoryIndex ^(/(?:[a-z0-9-]+/)*)index\.html$
+		file
+	}
+	redir @directoryIndex {re.directoryIndex.1}{http.request.uri.prefixed_query} 308
+
+	# Search Console が発行したファイル名を Railway の site 変数で指定する。
+	@googleVerification {
+		path_regexp ^/google[a-z0-9]+\.html$
+		expression {path} == "/" + {env.GOOGLE_SEARCH_CONSOLE_FILE}
+	}
+	handle @googleVerification {
+		header Content-Type "text/html; charset=utf-8"
+		respond "google-site-verification: {env.GOOGLE_SEARCH_CONSOLE_FILE}"
+	}
+
 	file_server
 }

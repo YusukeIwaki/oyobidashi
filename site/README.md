@@ -112,7 +112,7 @@ railway config apply     # 追加だけのときに実行。変更・削除が�
 ```
 
 - `plan` / `apply` にはRailway CLI 5.42.1以降が必要です (5.74.0で確認)。SDKは `PATH` 上の `railway` のバージョンを調べるので、`bunx` で新しい版を呼ぶだけでは通りません。古い場合は一時ディレクトリへ `bun add @railway/cli@5.74.0` して、その `node_modules/.bin` を `PATH` の先頭に置くか、ユーザーにCLIの更新を依頼します。
-- 変数は `managed: false` です。`site` には `PORT=8080` だけをRailway側で設定しています。秘密の変数は不要です。
+- 変数は `managed: false` です。`site` の `PORT=8080` はRailway側で設定します。Search Console の所有権確認には、Googleが発行したHTMLファイル名を `site` の `GOOGLE_SEARCH_CONSOLE_FILE` に設定します。Caddyが確認用ファイルを配信します。
 - カスタムドメインもコードでは管理していません (`api` と同じ)。`ai.oyobidashi.me` は転送先ポート8080で割り当て済み、DNS (name.com) のCNAMEと検証用TXTも設定済みです。状態は `railway domain list --service site` で見ます。
 - リージョンはAPIと同じSingapore、レプリカ1です。
 
