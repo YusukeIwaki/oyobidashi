@@ -1,0 +1,267 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+const titleLead = "AIに仕事を頼んで、";
+const titleEnd = "席を立つ";
+---
+
+<Base
+  title={`${titleLead}${titleEnd} | Oyobidashi`}
+  description="席を外している間にClaude CodeやCodexが返事待ちで止まったら。困ったときだけスマホに呼んでくれる製品を、場面ごとに比べます。"
+>
+  <Header />
+  <main id="main">
+    <article class="sec">
+      <div class="wrap wrap--narrow">
+        <header class="sec__head">
+          <h1>{titleLead}<span>{titleEnd}</span></h1>
+          <p>Claude Codeに作業を頼んで、夕飯の支度へ。戻ってみると「古いAPIは残しますか？」で止まっていた。ひとこと返せば進むのに、戻るまでずっと返事待ち。</p>
+          <img
+            class="guide-illustration"
+            src="/agent-reply-kitchen.webp"
+            alt="机に戻った人が、パソコンの「人間の入力が必要です」という表示に驚く。右では、台所の鍋のそばでスマホから答えている。"
+            width="1500"
+            height="600"
+            decoding="async"
+          />
+          <p>スマホに質問が届けば、パソコンに戻る前に答えられます。</p>
+        </header>
+
+        <section aria-labelledby="stance-title">
+          <h2 class="guide-heading" id="stance-title">見に行くか、<span>呼んでもらうか</span></h2>
+          <img
+            class="guide-illustration"
+            src="/agent-check-or-ring.webp"
+            alt="左はスマホに見入ってフライパンの魚を焦がした人。右は魚の焼き加減を見ている人のそばで、調理台のスマホが鳴っている。"
+            width="1500"
+            height="625"
+            loading="lazy"
+            decoding="async"
+          />
+          <p>スマホから作業を見たり、指示を足したりするなら、公式の機能があります。Claude CodeのRemote Controlと、CodexのChatGPTアプリからのリモート接続です。 <a href="https://code.claude.com/docs/en/remote-control">Claude Code Remote Control</a> · <a href="https://learn.chatgpt.com/docs/remote-connections">Codexのリモート接続</a></p>
+          <p>ただ、席を外している間は作業のことを忘れていたい。困ったときだけ呼んでほしい。ここではそういう製品を比べます。</p>
+        </section>
+
+        <section class="guide-section" aria-labelledby="products-title">
+          <h2 class="guide-heading" id="products-title">困ったら<span>呼んでくれる製品</span></h2>
+          <p class="platform-note">どれもMCPでClaude CodeやCodexにつながります。製品名の下は、対応しているスマホ・タブレットです。</p>
+          <dl class="products">
+            <div>
+              <dt>agentring<span class="mobile-platforms">iPhone・Android</span></dt>
+              <dd>
+                <p>電話で呼ばれます。通話用のAIと話し、切ると会話の書き起こしが元のAIに戻ります。 <a href="https://github.com/mutonby/agentring/blob/main/docs/agents.md#mcp-server-agentring-mcp">通話の仕組み</a></p>
+                <p>メールで届くリンクからログインし、画面のQRコードをアプリで読んでスマホを登録します。AIにはMCPのURLとAPIキーを登録します。自前のサーバーでも一部の機能を動かせます。 <a href="https://agentring.io/">公式サイト</a></p>
+              </dd>
+            </div>
+            <div>
+              <dt>CallMeMCP<span class="mobile-platforms">iPhone・Android</span></dt>
+              <dd>
+                <p>電話で呼ばれます。出て話すと、返事が文字でAIに戻ります。出られなかったときは文字でも返せます。</p>
+                <p>アカウント登録もAPIキーも要りません。AIにMCPのURLを登録し、アプリに出る10桁の番号を伝えると使えます。 <a href="https://callmemcp.com/">公式サイト</a></p>
+              </dd>
+            </div>
+            <div>
+              <dt>Ntfyx<span class="mobile-platforms">iPhone・Android</span></dt>
+              <dd>
+                <p>質問が通知で届き、選択肢や文字で答えます。テストやビルドの完了通知にも使えます。</p>
+                <p>アカウント登録は要りません。パソコンにコマンドを入れ、出てくるQRコードをアプリで読むとつながります。 <a href="https://ntfyx.me/">公式サイト</a></p>
+              </dd>
+            </div>
+            <div>
+              <dt>Paigy AI<span class="mobile-platforms">iPhone・iPad</span></dt>
+              <dd>
+                <p>届いた質問に、タップか声で答えます。急ぎの質問は着信になり、アプリを閉じていても鳴ります。着信を許すかどうかは、エージェントごとに決められます。</p>
+                <p>Apple・Google・GitHubなどでアカウントを作ります。パソコンでコマンドを実行し、出てくるコードをスマホで読むとつながります。 <a href="https://paigy.ai/">公式サイト</a></p>
+              </dd>
+            </div>
+            <div>
+              <dt>Pushary<span class="mobile-platforms">iPhone・Android</span></dt>
+              <dd>
+                <p>コマンドの実行許可などをスマホで判断できます。承認ルールや履歴も扱えます。通知が届かなかったときは電話で知らせますが、対象は米国・カナダ・ドイツなどの番号で、日本は入っていません。 <a href="https://pushary.com/docs/agents/phone-calls">通話条件</a></p>
+                <p>アカウントを作ります。パソコンでコマンドを実行し、ブラウザでログインするか、QRコードをアプリで読むとつながります。 <a href="https://pushary.com/docs/agents/quickstart">はじめかた</a></p>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="guide-section" aria-labelledby="points-title">
+          <h2 class="guide-heading" id="points-title">こういうときは、<span>これ</span></h2>
+          <dl class="products cases">
+            <div>
+              <dt>通知が届けば十分</dt>
+              <dd>Ntfyxが合います。通知を開いて、選択肢か文字で返せます。</dd>
+            </div>
+            <div>
+              <dt>実行許可をスマホで出したい</dt>
+              <dd>Pusharyです。コマンドの内容を見て、許可するか止めるかを選べます。</dd>
+            </div>
+            <div>
+              <dt>アカウントを作りたくない</dt>
+              <dd>CallMeMCPとNtfyxは登録なしで使えます。ほかの製品と、Oyobidashiの公式クラウドはログインが要ります。</dd>
+            </div>
+            <div>
+              <dt>自前のサーバーで動かしたい</dt>
+              <dd>agentringとOyobidashiは、サーバーを自分で動かせます。agentringは一部の機能が対象です。</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="guide-section" aria-labelledby="calls-title">
+          <h2 class="guide-heading" id="calls-title">電話で<span>呼ばれたいなら</span></h2>
+          <p>電話をかけてくるのは、agentring、CallMeMCP、Paigy AI、Oyobidashiです。どれも電話番号は使わず、アプリに着信します。iPhoneだけで使うなら4つとも選べます。Androidでも受けるなら、Paigy AI以外の3つです。</p>
+
+          <div class="use-cases">
+            <section>
+              <h3>電話で何を話すか</h3>
+              <p>agentringは、通話用のAIがなぜ電話したかを説明し、こちらの質問にも答えます。相談しながら決めたいときに向きます。切ると会話の書き起こしが元のAIに渡り、元のAIがそれを読んで続きを進めます。</p>
+              <p>Paigy AIとOyobidashiは、質問に答えるための電話です。Paigy AIは質問を読み上げ、声の答えを元のAIに返します。複数のエージェントの質問がたまっていれば、1回の通話でまとめて聞きます。</p>
+              <p>Oyobidashiは、聞き取り役のAIが質問を尋ね、必要なら聞き返します。答えが揃うと元のAIに届けて、向こうから切ります。</p>
+              <p>CallMeMCPは、声の返事が文字になって元のAIに戻ります。</p>
+            </section>
+
+            <section>
+              <h3>鳴ってほしくないとき</h3>
+              <p>Paigy AIは、AIに任せる、すべて電話にする、いっさい鳴らさない、の3つを切り替えます。電話してよいかは、エージェントごとにも決められます。 <a href="https://paigy.ai/docs/call-modes">Paigy AIの着信設定</a></p>
+              <p>Oyobidashiは「対応可」「取り込み中」「離席中」をアプリで切り替えます。取り込み中と離席中は、電話のかわりに文字で届きます。取り込み中は30分で対応可に戻ります。 <a href="/#delivery">Oyobidashiの届き方</a></p>
+            </section>
+
+            <section>
+              <h3>出られなかったとき</h3>
+              <p>agentringとCallMeMCPは、出られなかった電話のあと、文字で返事ができます。</p>
+              <p>Paigy AIは、既定では10分後、30分後、2時間後にかけ直し、そのあとは受信箱で待ちます。かけ直す間隔は変えられます。</p>
+              <p>Oyobidashiはかけ直しません。切っても、出なくても、質問は通知に残り、文字やボタンで答えられます。</p>
+            </section>
+          </div>
+        </section>
+
+        <p class="guide-date">各製品の公式資料を <time datetime="2026-12-02">2026年12月2日</time>に確認しました。</p>
+      </div>
+    </article>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  h1 span,
+  .guide-heading span {
+    display: inline-block;
+  }
+
+  .guide-illustration {
+    width: 100%;
+    height: auto;
+    margin-block: clamp(20px, 4vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .guide-heading {
+    font-size: clamp(1.65rem, 3.5vw, 2.25rem);
+    margin-bottom: 18px;
+  }
+
+  .products {
+    border-top: 2px solid var(--ink);
+  }
+
+  .products > div {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 8px 22px;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .products.cases > div {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+
+  .products dt {
+    font-weight: 700;
+  }
+
+  .platform-note {
+    margin-bottom: 16px;
+  }
+
+  .mobile-platforms {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+
+  .guide-section {
+    margin-top: clamp(48px, 8vw, 80px);
+  }
+
+  .use-cases {
+    margin-top: 20px;
+    border-block: 1px solid var(--line);
+    border-top: 2px solid var(--ink);
+  }
+
+  .use-cases section {
+    padding-block: clamp(24px, 4vw, 40px);
+  }
+
+  .use-cases section + section {
+    border-top: 1px solid var(--line);
+  }
+
+  .use-cases h3 {
+    font-family: var(--mincho);
+    font-size: clamp(1.3rem, 3vw, 1.75rem);
+    font-weight: 800;
+    line-height: 1.45;
+    margin-bottom: 12px;
+  }
+
+  .products dd,
+  .platform-note,
+  .mobile-platforms,
+  article section > p,
+  .use-cases p,
+  .guide-date {
+    color: var(--ink-2);
+  }
+
+  .products dd p + p,
+  article section > p + p,
+  .use-cases p + ul,
+  .use-cases li + li,
+  .use-cases p + p {
+    margin-top: 12px;
+  }
+
+  article section > p a,
+  .products a,
+  .use-cases a {
+    color: var(--orange-dark);
+    text-underline-offset: 0.2em;
+  }
+
+  .use-cases ul {
+    list-style: none;
+    padding: 0;
+    color: var(--ink-2);
+  }
+
+  .use-cases li b {
+    display: block;
+    color: var(--ink);
+  }
+
+  .guide-date {
+    margin-top: 20px;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 640px) {
+    .products > div,
+    .products.cases > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
