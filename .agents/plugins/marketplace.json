@@ -8,7 +8,7 @@
       "name": "oyobidashi",
       "source": {
         "source": "local",
-        "path": "./plugins/oyobidashi"
+        "path": "./plugins/oyobidashi-codex"
       },
       "policy": {
         "installation": "AVAILABLE",
