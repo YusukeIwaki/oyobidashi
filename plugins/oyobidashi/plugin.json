@@ -29,8 +29,8 @@
           "Check my Oyobidashi availability.",
           "Ask my phone whether to use the short or detailed report."
         ],
-        "composerIcon": "./assets/icon.png",
-        "logo": "./assets/icon.png"
+        "composerIcon": "./.claude-plugin/icon.png",
+        "logo": "./.claude-plugin/icon.png"
       },
       "review": {
         "test_cases": {
