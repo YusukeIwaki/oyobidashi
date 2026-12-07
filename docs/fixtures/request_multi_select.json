@@ -1,0 +1,12 @@
+{
+  "id": "req_multi_example",
+  "kind": "question",
+  "question": "通知先を確認します。",
+  "status": "pending",
+  "delivery_mode": "text",
+  "created_at": "2026-11-15T14:00:00.000Z",
+  "items": [
+    { "id": "channels", "question": "どこに通知しますか？", "choices": ["メール", "チャット", "アプリ"], "multi_select": true },
+    { "id": "room", "question": "チャットの部屋は？", "applies_when": { "item_id": "channels", "choice_index": 1 } }
+  ]
+}

@@ -307,9 +307,13 @@ describe("relay hanging", () => {
 
   test("short real timeouts against a real hanging HTTP server", async () => {
     const relay = new FakeRelay();
-    relay.onCreate = () => new Promise<Response>(() => {});
+    const pending = Promise.withResolvers<Response>();
+    relay.onCreate = () => pending.promise;
     const server = relay.serve();
-    cleanups.push(server.stop);
+    cleanups.push(async () => {
+      pending.resolve(new Response());
+      await server.stop();
+    });
     harness = await connect({ env: envFor(relay, server.url), requestTimeoutMs: 100 });
     const started = Date.now();
     const result = (await harness.client.callTool({ name: "notify_human", arguments: { message: "m" } })) as ToolCallResult;

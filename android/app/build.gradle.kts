@@ -38,8 +38,8 @@ android {
         applicationId = "me.oyobidashi.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.2.8"
+        versionCode = 13
+        versionName = "0.2.9"
 
         buildConfigField("String", "FIREBASE_PROJECT_ID", firebaseValue("projectId"))
         buildConfigField("String", "FIREBASE_APPLICATION_ID", firebaseValue("applicationId"))

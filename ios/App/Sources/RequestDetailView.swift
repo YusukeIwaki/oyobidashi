@@ -507,18 +507,32 @@ private struct ItemAnswersPanel: View {
     @ViewBuilder
     private func itemInput(_ item: RequestItem) -> some View {
         if let choices = item.choices, !choices.isEmpty {
-            Picker("回答", selection: Binding(
-                get: { drafts[item.id]?.choiceIndex },
-                set: { drafts[item.id] = ItemReply(itemID: item.id, choiceIndex: $0) }
-            )) {
-                Text("選択してください").tag(Int?.none)
-                ForEach(Array(choices.enumerated()), id: \.offset) { index, choice in
-                    Text(choice).tag(Int?.some(index))
+            let multiple = item.multiSelect == true
+            Text(multiple ? "複数選択可" : "1つ選択").font(.caption)
+            ForEach(Array(choices.enumerated()), id: \.offset) { index, choice in
+                let indices = drafts[item.id]?.choiceIndices ?? []
+                let selected = multiple ? indices.contains(index) : drafts[item.id]?.choiceIndex == index
+                Button {
+                    if multiple {
+                        let updated = selected ? indices.filter { $0 != index } : indices + [index]
+                        drafts[item.id] = ItemReply(itemID: item.id, choiceIndices: updated)
+                    } else {
+                        drafts[item.id] = ItemReply(itemID: item.id, choiceIndex: index)
+                    }
+                } label: {
+                    HStack {
+                        Image(systemName: multiple ? (selected ? "checkmark.square.fill" : "square")
+                              : (selected ? "largecircle.fill.circle" : "circle"))
+                        Text(choice).multilineTextAlignment(.leading)
+                        Spacer()
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                .disabled(submitting)
             }
-            .pickerStyle(.menu)
-            .accessibilityLabel(item.question)
-            .disabled(submitting)
         } else {
             TextField("回答を入力", text: Binding(
                 get: { drafts[item.id]?.text ?? "" },

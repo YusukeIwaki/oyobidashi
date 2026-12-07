@@ -2,6 +2,21 @@ import XCTest
 @testable import OyobidashiKit
 
 final class RequestItemsTests: XCTestCase {
+    func testMultipleSelectionsRevealDependentQuestionsAndEncodeInDisplayOrder() throws {
+        let request = try Fixtures.decode(AgentRequest.self, "request_multi_select.json")
+        let selected = ItemReply(itemID: "channels", choiceIndices: [2, 1])
+        let partial = ItemAnswerForm(request: request, drafts: ["channels": selected])
+        XCTAssertEqual(partial.rows.map(\.id), ["channels", "room"])
+        XCTAssertNil(partial.submission)
+        let form = ItemAnswerForm(request: request, drafts: [
+            "channels": selected, "room": ItemReply(itemID: "room", text: "開発")
+        ])
+        let body = try XCTUnwrap(form.submission)
+        let wire = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(body)) as? [String: Any])
+        let answers = try XCTUnwrap(wire["item_answers"] as? [[String: Any]])
+        XCTAssertEqual(answers.first?["choice_indices"] as? [Int], [1, 2])
+    }
+
     func testHandoffDisplaysVoiceAnswerAndSendsOnlyRemainingItems() throws {
         let request = try Fixtures.decode(AgentRequest.self, "request_item_progress.json")
         let empty = ItemAnswerForm(request: request, drafts: [:])

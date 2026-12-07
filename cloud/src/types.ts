@@ -32,6 +32,7 @@ export interface HomeNotice {
   providers: Record<VoicePlan, VoiceProvider>;
 }
 export interface Device extends DeviceObject {
+  supports_multi_select?: boolean;
   supports_request_items?: boolean;
   push_client_id?: string | null;
   push_registered_at?: number | null;

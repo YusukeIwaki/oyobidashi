@@ -422,6 +422,7 @@ public struct RelayClient: Sendable {
             request.setValue("Bearer \(deviceToken)", forHTTPHeaderField: "Authorization")
         }
         if method == "GET", segments == ["v1", "requests"] {
+            request.setValue("1", forHTTPHeaderField: "X-Oyobidashi-Multi-Select")
             request.setValue("1", forHTTPHeaderField: "X-Oyobidashi-Request-Items")
         }
         if segments.last == "call", let voiceAccessToken {

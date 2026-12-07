@@ -450,7 +450,7 @@ export class CloudApp {
                   ? 50
                   : integer(/^\d+$/.test(raw) ? Number(raw) : NaN, 1, 200, 50);
             if (p.role === "device" && req.headers.get("x-oyobidashi-request-items") === "1")
-              await this.service.noteRequestItemsSupport(tx, p.deviceId);
+              await this.service.noteRequestItemsSupport(tx, p.deviceId, req.headers.get("x-oyobidashi-multi-select") === "1");
             return json(200, {
               requests: await tx.list(
                 "request",

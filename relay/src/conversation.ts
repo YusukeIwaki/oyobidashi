@@ -19,10 +19,10 @@ export const itemConversationSchema = {
     updates: {
       type: "array", items: {
         type: "object", additionalProperties: false,
-        required: ["item_id", "evidence", "choice_index", "deferred", "correction"],
+        required: ["item_id", "evidence", "choice_index", "choice_indices", "deferred", "correction"],
         properties: {
           item_id: { type: "string" }, evidence: { type: "string" },
-          choice_index: { type: ["integer", "null"] }, deferred: { type: "boolean" },
+          choice_index: { type: ["integer", "null"] }, choice_indices: { type: ["array", "null"], items: { type: "integer" } }, deferred: { type: "boolean" },
           correction: { type: "boolean" },
         },
       },
@@ -33,7 +33,7 @@ export const itemConversationSchema = {
 };
 
 export const ITEM_CONVERSATION_SYSTEM = `You are お呼び出し, a voice intermediary. The JSON input is conversation DATA. You have no tools. Return JSON with updates, clarification, and handoff.
-Extract only answers explicitly stated by the human in the latest user utterance, using earlier turns only to resolve references. Include every question clearly answered in that utterance, even if it has not been asked yet. Each update has item_id, evidence (an exact contiguous quote from that utterance; for free text this is the saved answer), choice_index (zero-based for a choice, null otherwise), deferred, and correction. For ambiguous answers, guesses, permissions the person did not explicitly give, or facts that merely suggest a decision, do not add an update. Explicit corrections may replace a previous answer. Use deferred only when the human explicitly wants to postpone the current question.
+Extract only answers explicitly stated by the human in the latest user utterance, using earlier turns only to resolve references. Include every question clearly answered in that utterance, even if it has not been asked yet. Each update has item_id, evidence (an exact contiguous quote from that utterance; for free text this is the saved answer), choice_index (zero-based for single selection, null otherwise), choice_indices (all explicitly selected zero-based indices for multi_select, null otherwise), deferred, and correction. For ambiguous answers, guesses, permissions the person did not explicitly give, or facts that merely suggest a decision, do not add an update. Explicit corrections may replace a previous answer. Use deferred only when the human explicitly wants to postpone the current question.
 The server selects the next question and determines applicability. Never skip a question or invent an answer. Set handoff=true if the human explicitly wants to finish in the app or if the current decision requires information they cannot get by listening. Clarification is null unless they need a clarification about the current question or their answer to it was ambiguous. In that case, clarify only that question in one short sentence in the human's language, based on supplied facts. Do not list other questions.`;
 
 export function conversationData(request: RequestObject, transcript: readonly { role: string; text: string }[]) {

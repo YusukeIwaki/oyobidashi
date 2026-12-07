@@ -36,6 +36,7 @@ export const ItemAnswerSchema = z.object({
   status: z.enum(["answered", "deferred", "not_applicable"]),
   text: z.string().optional(),
   choice_index: z.number().int().optional(),
+  choice_indices: z.array(z.number().int()).optional(),
   input_method: z.enum(["text", "choice", "voice"]).optional(),
 });
 
@@ -85,6 +86,7 @@ const PresenceEventSchema = z.object({
 });
 
 const PresenceSchema = z.object({
+  multi_select_supported: z.boolean().nullish(),
   request_items_supported: z.boolean().nullish(),
   devices: z.array(PresenceDeviceSchema).nullish(),
   recent_events: z.array(PresenceEventSchema).nullish(),

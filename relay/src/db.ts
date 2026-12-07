@@ -269,8 +269,8 @@ export class Store {
     this.q("INSERT INTO presence VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(device_id) DO UPDATE SET availability=excluded.availability, until_ms=excluded.until_ms, note=excluded.note, updated_at=excluded.updated_at, last_seen_at=excluded.last_seen_at").run(deviceId, availability, until, note, now, now);
   }
 
-  noteRequestItemsSupport(deviceId: string): void {
-    this.q("UPDATE devices SET supports_request_items = 1 WHERE id = ? AND supports_request_items = 0").run(deviceId);
+  noteRequestItemsSupport(deviceId: string, version = 1): void {
+    this.q("UPDATE devices SET supports_request_items = ? WHERE id = ?").run(version, deviceId);
   }
 
   touchDevice(deviceId: string, now: number): void {

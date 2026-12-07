@@ -71,7 +71,7 @@ describe("tool listing", () => {
     expect(props.context.maxLength).toBe(8000);
     expect(props.choices.maxItems).toBe(8);
     expect(props.choices.items.maxLength).toBe(200);
-    expect(props.items.minItems).toBe(2);
+    expect(props.items.minItems).toBe(1);
     expect(props.items.maxItems).toBe(8);
     expect(props.urgency.enum).toEqual(["normal", "high"]);
     expect(props.priority.enum).toEqual(["low", "normal", "high", "urgent"]);

@@ -27,7 +27,12 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -319,13 +324,38 @@ private fun ItemAnswersPanel(
                             Text("通話で保留", style = MaterialTheme.typography.labelMedium)
                         }
                         if (!item.choices.isNullOrEmpty()) {
+                            Text(if (item.multiSelect) "複数選択可" else "1つ選択", style = MaterialTheme.typography.labelMedium)
                             item.choices.orEmpty().forEachIndexed { index, label ->
-                                FilterChip(
-                                    selected = draft?.choiceIndex == index,
-                                    enabled = !submitting,
-                                    onClick = { drafts = drafts + (item.id to ItemReply(item.id, choiceIndex = index)) },
-                                    label = { Text(label) },
-                                )
+                                val indices = draft?.choiceIndices.orEmpty()
+                                val selected = if (item.multiSelect) index in indices else draft?.choiceIndex == index
+                                val update = {
+                                    val reply = if (item.multiSelect) {
+                                        ItemReply(item.id, choiceIndices = if (selected) indices - index else indices + index)
+                                    } else ItemReply(item.id, choiceIndex = index)
+                                    drafts = drafts + (item.id to reply)
+                                }
+                                val action = if (item.multiSelect) {
+                                    Modifier.toggleable(selected, enabled = !submitting, role = Role.Checkbox) { update() }
+                                } else {
+                                    Modifier.selectable(selected, enabled = !submitting, role = Role.RadioButton, onClick = update)
+                                }
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = MaterialTheme.shapes.small,
+                                    color = if (selected) MaterialTheme.colorScheme.secondaryContainer
+                                            else MaterialTheme.colorScheme.surface,
+                                ) {
+                                    Row(
+                                        Modifier.fillMaxWidth().then(action).heightIn(min = 56.dp)
+                                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        if (item.multiSelect) Checkbox(selected, onCheckedChange = null, enabled = !submitting)
+                                        else RadioButton(selected, onClick = null, enabled = !submitting)
+                                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                                    }
+                                }
                             }
                         } else {
                             OutlinedTextField(

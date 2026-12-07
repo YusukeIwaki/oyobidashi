@@ -589,8 +589,14 @@ export function createApp(opts: AppOptions): App {
     else store.touchDevice(auth.device.id,clock.now());
     const devices=store.listPresence(clock.now());
     const paired = auth.role === "agent" ? store.listDevices() : [];
-    const requestItems = paired.length > 0 && paired.every(d => d.supports_request_items === 1);
-    return json(200, {...(requestItems ? { request_items_supported: true } : {}), devices:auth.role === "agent" ? devices : devices.filter(x=>x.device_id===auth.device.id),recent_events:auth.role === "agent" ? store.recentFeedback() : [],now:iso(clock.now())});
+    const requestItems = paired.length > 0 && paired.every(d => (d.supports_request_items ?? 0) >= 1);
+    return json(200, {
+      ...(requestItems ? { request_items_supported: true } : {}),
+      ...(requestItems && paired.every(d => d.supports_request_items === 2) ? { multi_select_supported: true } : {}),
+      devices: auth.role === "agent" ? devices : devices.filter(d => d.device_id === auth.device.id),
+      recent_events: auth.role === "agent" ? store.recentFeedback() : [],
+      now: iso(clock.now()),
+    });
   }
 
   async function putPresence(req: Request): Promise<Response> {
@@ -697,8 +703,9 @@ export function createApp(opts: AppOptions): App {
       status = statusRaw as Status;
     }
     const limit = queryInt(params, "limit", 1, 200, 50);
-    if (req.headers.get("x-oyobidashi-request-items") === "1" && !device.supports_request_items)
-      store.noteRequestItemsSupport(device.id);
+    const version = req.headers.get("x-oyobidashi-multi-select") === "1" ? 2 : 1;
+    if (req.headers.get("x-oyobidashi-request-items") === "1" && device.supports_request_items !== version)
+      store.noteRequestItemsSupport(device.id, version);
     expireDue();
     return json(200, { requests: store.listRequests(status, limit).map(toRequestObject) });
   }

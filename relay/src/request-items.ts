@@ -9,12 +9,13 @@ export interface RequestItem {
   question: string;
   context?: string;
   choices?: string[];
+  multi_select?: boolean;
   applies_when?: { item_id: string; choice_index: number };
   ask_on_call?: boolean;
 }
 
 export type ItemAnswer =
-  | { item_id: string; status: "answered"; text: string; choice_index?: number; input_method: "text" | "choice" | "voice" }
+  | { item_id: string; status: "answered"; text: string; choice_index?: number; choice_indices?: number[]; input_method: "text" | "choice" | "voice" }
   | { item_id: string; status: "deferred" | "not_applicable" };
 
 export type ItemResult = { reply: string; resolved: boolean; answer: string | null; itemAnswers: ItemAnswer[]; handoff: boolean };
@@ -30,8 +31,8 @@ function text(raw: unknown, maximum: number): string | undefined {
 
 export function parseRequestItems(raw: unknown, invalid: (message: string) => Error): RequestItem[] | undefined {
   if (raw == null) return undefined;
-  if (!Array.isArray(raw) || raw.length < 2 || raw.length > MAX_ITEMS)
-    throw invalid(`items must contain 2 to ${MAX_ITEMS} questions`);
+  if (!Array.isArray(raw) || raw.length < 1 || raw.length > MAX_ITEMS)
+    throw invalid(`items must contain 1 to ${MAX_ITEMS} questions`);
   const items: RequestItem[] = [];
   for (const entry of raw) {
     const v = object(entry);
@@ -50,6 +51,11 @@ export function parseRequestItems(raw: unknown, invalid: (message: string) => Er
       if (!choices.length || choices.length > 5 || choices.some(choice => !choice) || new Set(choices).size !== choices.length)
         throw invalid("item choices must contain 1 to 5 distinct nonempty strings");
       item.choices = choices as string[];
+    }
+    if (v?.multi_select != null) {
+      if (typeof v.multi_select !== "boolean" || (v.multi_select && !item.choices))
+        throw invalid("multi_select requires choices and a boolean flag");
+      item.multi_select = v.multi_select;
     }
     if (v?.applies_when != null) {
       const condition = object(v.applies_when);
@@ -76,7 +82,7 @@ function applicability(item: RequestItem, answers: ReadonlyMap<string, ItemAnswe
   const parent = answers.get(condition.item_id);
   if (parent?.status === "not_applicable") return "not_applicable";
   if (parent?.status !== "answered") return "blocked";
-  return parent.choice_index === condition.choice_index ? "applicable" : "not_applicable";
+  return (parent.choice_index === condition.choice_index || parent.choice_indices?.includes(condition.choice_index)) ? "applicable" : "not_applicable";
 }
 
 function answerMap(answers: readonly ItemAnswer[] | undefined) {
@@ -116,6 +122,17 @@ export function itemAnswerSummary(answers: readonly ItemAnswer[]) {
 
 function parseAnswer(item: RequestItem, raw: Record<string, unknown>, method: "text" | "voice"): Extract<ItemAnswer, { status: "answered" }> | undefined {
   const index = raw.choice_index;
+  if (item.multi_select && item.choices) {
+    const choices = item.choices;
+    const indices = raw.choice_indices;
+    if (index != null || !Array.isArray(indices) || !indices.length || indices.length > choices.length ||
+        indices.some(i => !Number.isInteger(i) || i < 0 || i >= choices.length) || new Set(indices).size !== indices.length)
+      return undefined;
+    const sorted = [...indices].sort((a, b) => a - b);
+    return { item_id: item.id, status: "answered", text: sorted.map(i => choices[i]).join("、"),
+      choice_indices: sorted, input_method: method === "voice" ? "voice" : "choice" };
+  }
+  if (raw.choice_indices != null) return undefined;
   if (item.choices) {
     if (typeof index !== "number" || !Number.isInteger(index)) return undefined;
     const choice = item.choices[index];
@@ -140,7 +157,8 @@ export function submitItemAnswers(request: RequestObject, raw: unknown, invalid:
     seen.add(item.id);
     const previous = saved.get(item.id);
     if (previous?.status === "answered") {
-      if (previous.text !== answer.text || previous.choice_index !== answer.choice_index)
+      if (previous.text !== answer.text || previous.choice_index !== answer.choice_index ||
+          JSON.stringify(previous.choice_indices) !== JSON.stringify(answer.choice_indices))
         throw invalid("an item was already answered; refresh the request");
       continue;
     }
@@ -204,9 +222,11 @@ export function applyItemVoiceTurn(request: RequestObject, value: unknown, utter
       if (item.id === current?.id) updates.set(item.id, { item_id: item.id, status: "deferred" });
     } else {
       const exactChoice = item.choices?.indexOf(evidence) ?? -1;
-      if (exactChoice >= 0 && exactChoice !== entry.choice_index) continue;
-      const answer = parseAnswer(item, { choice_index: entry.choice_index, text: evidence }, "voice");
-      if (answer) updates.set(item.id, answer);
+      const answer = parseAnswer(item, { choice_index: entry.choice_index, choice_indices: entry.choice_indices, text: evidence }, "voice");
+      if (!answer) continue;
+      if (exactChoice >= 0 && answer.choice_index !== exactChoice &&
+          !(answer.choice_indices?.length === 1 && answer.choice_indices[0] === exactChoice)) continue;
+      updates.set(item.id, answer);
     }
   }
   const merged = applyAnswers(items, request.item_answers, updates);

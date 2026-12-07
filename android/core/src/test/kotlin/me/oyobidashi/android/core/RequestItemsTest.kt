@@ -12,6 +12,19 @@ class RequestItemsTest {
     private val request = Fixtures.request("request_item_progress.json")
 
     @Test
+    fun `multiple selections reveal dependent questions and encode in display order`() {
+        val request = Fixtures.request("request_multi_select.json")
+        val drafts = mapOf("channels" to ItemReply("channels", choiceIndices = listOf(2, 1)))
+        val partial = ItemAnswerForm(request, drafts)
+        assertEquals(listOf("channels", "room"), partial.rows.map { it.item.id })
+        assertNull(partial.replies)
+        val form = ItemAnswerForm(request, drafts + ("room" to ItemReply("room", text = "開発")))
+        val reply = form.replies!!.first()
+        val encoded = OyobidashiJson.parseToJsonElement(OyobidashiJson.encodeToString(ItemReply.serializer(), reply))
+        assertEquals("[1,2]", encoded.jsonObject["choice_indices"].toString())
+    }
+
+    @Test
     fun `handoff prompt is shown for pending item requests from LAN and cloud`() {
         val lanCall = """{"id":"call","state":"ended","outcome":"hangup","end_call":true}"""
         val cloudCall = """{"id":"call","state":"ended","outcome":"hangup","turn":{"state":"completed","end_call":true}}"""

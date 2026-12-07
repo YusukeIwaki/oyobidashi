@@ -1074,9 +1074,10 @@ export class CloudService {
     }
     if (changed) await tx.put("device", d.id, d);
   }
-  async noteRequestItemsSupport(tx: Transaction, deviceId: string) {
+  async noteRequestItemsSupport(tx: Transaction, deviceId: string, multiSelect = false) {
     const device = await tx.get("device", deviceId);
-    if (device && !device.supports_request_items) {
+    if (device && (!device.supports_request_items || !!device.supports_multi_select !== multiSelect)) {
+      device.supports_multi_select = multiSelect;
       device.supports_request_items = true;
       await tx.put("device", deviceId, device);
     }
@@ -1087,7 +1088,7 @@ export class CloudService {
     const stored = await tx.list("presence", {}, 33);
     return {
       ...(p.role === "agent" && devices.length > 0 && devices.every(d => d.supports_request_items)
-        ? { request_items_supported: true } : {}),
+        ? { request_items_supported: true, ...(devices.every(d => d.supports_multi_select) ? { multi_select_supported: true } : {}) } : {}),
       devices: devices
         .filter((d) => p.role === "agent" || p.deviceId === d.id)
         .map((d) => {

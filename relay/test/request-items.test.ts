@@ -175,3 +175,21 @@ test("LAN ignores results from a provider that finishes a turn after hangup", as
   expect((await pending).status).toBe(409);
   expect((await h.agent("GET", url)).body.request).toMatchObject({ status: "pending", item_answers: [] });
 });
+
+test("multi-select answers unlock matching branches in the app and on a call", () => {
+  const items = [
+    { id: "targets", question: "対象はどれですか？", choices: ["iOS", "Android", "Web"], multi_select: true },
+    { id: "browser", question: "ブラウザは？", applies_when: { item_id: "targets", choice_index: 2 } },
+  ];
+  const request = snapshot([], items);
+  const reply = { item_id: "targets", choice_indices: [2, 0] };
+  const browser = { item_id: "browser", text: "Safari" };
+  const answers = submitItemAnswers(request, [reply, browser], Error);
+  expect(answers[0]).toMatchObject({ choice_indices: [0, 2], text: "iOS、Web" });
+  for (const invalid of [[], [1, 1], [3], [-1], [0.5], ["1"]])
+    expect(() => submitItemAnswers(request, [{ ...reply, choice_indices: invalid }, browser], Error)).toThrow();
+  expect(() => submitItemAnswers(request, [reply], Error)).toThrow("all applicable");
+  const voice = turn(request, "iOSとWebです", [{ ...reply, evidence: "iOSとWeb" }]);
+  expect(voice.reply).toBe(items[1]!.question);
+  expect(voice.itemAnswers[0]).toMatchObject({ input_method: "voice", choice_indices: [0, 2] });
+});
