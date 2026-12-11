@@ -3,7 +3,7 @@ name: use-oyobidashi
 description: Use Oyobidashi to send a question or one-way update to the user's paired phone when the user asks to use their phone, or when they have asked to be reached during the current task.
 ---
 
-If Oyobidashi needs a connection, guide the user through its browser sign-in and the phone pairing flow linked from https://ai.oyobidashi.me/. Ask them to complete sign-in in the browser.
+If Oyobidashi needs a connection, ask the user to authorize the connection in their browser, then connect the Oyobidashi phone app to the cloud with the same account.
 
 Send only the information the user needs to understand the question or update. Keep secrets, sensitive data, and unrelated conversation details out of the payload. Follow any account input restrictions returned by the tools.
 

@@ -130,7 +130,7 @@ APIだけに公開ドメインを割り当て、HTTPSで利用します。ワー
 
 ## URLだけで接続するMCP
 
-公式クラウドを Claude Code・Codex で使う場合は、[配布プラグイン](../plugins/oyobidashi/README.md)からも接続できます。
+公式クラウドを Claude Code・Codex で使う場合は、[配布プラグイン](../docs/PLUGIN_INSTALL.md)からも接続できます。
 
 MCPクライアントに`https://<APIのホスト>/v1/mcp`を登録します。公開環境では次のとおりです。
 

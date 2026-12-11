@@ -6,7 +6,7 @@ AIエージェントがMCPで人間に質問し、スマートフォンの選択
 
 ## Claude Code・Codex で使う
 
-公開クラウドに接続するプラグインを、Claude Code と Codex に GitHub からインストールできます。スマホに Oyobidashi を入れ、プラグインと同じアカウントで接続してください。[プラグインの導入手順](plugins/oyobidashi/README.md) · [iOS・Android アプリ](https://ai.oyobidashi.me/)
+公開クラウドに接続するプラグインを、Claude Code と Codex に GitHub からインストールできます。スマホに Oyobidashi を入れ、プラグインと同じアカウントで接続してください。[プラグインの導入手順](docs/PLUGIN_INSTALL.md) · [iOS・Android アプリ](https://ai.oyobidashi.me/)
 
 ## 自分でサーバーを動かす
 

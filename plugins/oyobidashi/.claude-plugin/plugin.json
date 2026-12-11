@@ -9,7 +9,7 @@
   "homepage": "https://ai.oyobidashi.me/",
   "repository": "https://github.com/YusukeIwaki/oyobidashi",
   "license": "MIT",
-  "documentationUrl": "https://github.com/YusukeIwaki/oyobidashi/tree/main/plugins/oyobidashi",
+  "documentationUrl": "https://github.com/YusukeIwaki/oyobidashi/blob/main/docs/PLUGIN_INSTALL.md",
   "supportUrl": "https://github.com/YusukeIwaki/oyobidashi/issues",
   "privacyPolicyUrl": "https://ai.oyobidashi.me/privacy/"
 }
